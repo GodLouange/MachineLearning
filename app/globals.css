@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-outfit), "Segoe UI", sans-serif;
+  --color-paper: #f3eee4;
+  --color-ink: #1c1915;
+  --color-card: #fffdf8;
+  --color-line: #e0d5c4;
+  --color-ember: #9d3419;
+  --color-pine: #1e5c45;
+  --color-clay: #8a4b12;
+  --color-moss: #e7f2eb;
+  --color-sand: #f7f1e4;
+  --color-muted: #5e564c;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(157, 52, 25, 0.08), transparent 28rem),
+    var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: #ead3c4;
+}
+
+textarea,
+button,
+input {
+  font: inherit;
+}
