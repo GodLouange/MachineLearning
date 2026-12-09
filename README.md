@@ -4,7 +4,7 @@ Matching alternance aide un étudiant à repérer les attentes d’une offre aux
 
 ## Équipe
 
-Membres à renseigner par l’équipe avant la remise.
+- Mouhamadou Lamine Wade
 
 ## Démarrage local
 
