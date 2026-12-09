@@ -2,6 +2,8 @@
 
 import { extractCv, extractOffer, computeMatch, type Resultat } from "@/lib/analyse";
 import { setSession } from "@/lib/store";
+import { extrairePdf } from "@/lib/pdf";
+import { changerStatut, type StatutCandidature } from "@/lib/candidatures";
 import type { CvFiche, MatchResult, OffreFiche } from "@/lib/schemas";
 
 export async function extractCvAction(texte: string): Promise<Resultat<CvFiche>> {
@@ -32,4 +34,17 @@ export async function matchAction(
     setSession({ cv, offre, match: resultat.data });
   }
   return resultat;
+}
+
+// Import d'un PDF : le serveur en extrait le texte, qui remplit le champ
+// (l'étudiant peut le relire et le corriger avant l'analyse).
+export async function importerPdfAction(formData: FormData): Promise<Resultat<string>> {
+  const type = formData.get("type") === "offre" ? "offre" : "cv";
+  return extrairePdf(formData.get("fichier"), type);
+}
+
+// Suivi des candidatures : seul le statut est modifiable depuis la page.
+export async function changerStatutAction(id: number, statut: StatutCandidature): Promise<boolean> {
+  if (!Number.isInteger(id) || (statut !== "a_envoyer" && statut !== "envoyee")) return false;
+  return changerStatut(id, statut);
 }

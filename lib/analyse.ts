@@ -9,6 +9,7 @@ import {
   buildOfferExtractionPrompt,
   buildMatchingPrompt,
 } from "@/lib/prompts";
+import { recalculerScore } from "@/lib/score";
 import {
   cvSchema,
   offerSchema,
@@ -83,7 +84,8 @@ export async function computeMatch(
       prompt: buildMatchingPrompt(cvValide.data, offreValide.data),
       output: Output.object({ schema: matchSchema }),
     });
-    return { ok: true, data: output };
+    // Le score du modèle n'est pas fiable : on le recalcule selon la grille.
+    return { ok: true, data: recalculerScore(output, cvValide.data, offreValide.data) };
   } catch (e) {
     console.error("[computeMatch]", e);
     return { ok: false, error: MESSAGES_UI.fournisseurIndisponible };

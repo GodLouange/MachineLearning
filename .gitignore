@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# données locales de la démo (candidatures enregistrées)
+/data/candidatures.json

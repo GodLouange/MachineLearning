@@ -20,6 +20,9 @@ export function ResultatMatch({ match }: { match: MatchResult }) {
           <div className="flex flex-col items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 px-8 py-4">
             <span className="text-4xl font-bold text-[#4f46e5] dark:text-indigo-300">{match.score}</span>
             <span className="text-sm text-slate-500 dark:text-slate-400">/ 100</span>
+            <span className="mt-1 max-w-32 text-center text-xs text-slate-500 dark:text-slate-400">
+              Total calculé par l&apos;application selon la grille
+            </span>
           </div>
           <div className="flex flex-1 flex-col gap-2">
             {CRITERES.map(({ cle, label, max }) => {

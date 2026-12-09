@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   // bloque le client de dev depuis cette adresse et la page ne s'hydrate pas :
   // les boutons ne réagissent plus.
   allowedDevOrigins: ["192.0.0.2"],
+  // Import de PDF par Server Action : la limite par défaut est 1 Mo.
+  // On accepte des PDF jusqu'à 5 Mo (+ marge pour l'encodage du formulaire).
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -1,0 +1,54 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 849 >>
+stream
+BT /F1 11 Tf 14 TL 56 790 Td
+(Léa Martin) '
+(Étudiante en licence professionnelle Data \(bac+3\) - IUT de Lyon, 2026-2027) '
+(Recherche une alternance de 12 mois, rythme 3 semaines entreprise / 1 semaine école.) '
+() '
+(COMPÉTENCES) '
+(SQL, Excel \(tableaux croisés dynamiques\), Python \(bases\), Google Sheets) '
+(Qualités : rigueur, esprit d'équipe, autonomie) '
+() '
+(EXPÉRIENCES) '
+(Stage assistante data - Boulangeries Durand \(avril 2026 à juin 2026\)) '
+(- Requêtes SQL pour le reporting des ventes hebdomadaires) '
+(- Nettoyage de fichiers Excel de stocks) '
+(- Création de tableaux de bord sous Excel pour la direction) '
+(Projet universitaire \(2 mois\) : analyse des données de vélos en libre-service) '
+(avec Python et pandas) '
+() '
+(LANGUES) '
+(Anglais B2, espagnol notions) '
+() '
+(Document fictif, créé pour tester AlterMatch.) '
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000001147 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1244
+%%EOF

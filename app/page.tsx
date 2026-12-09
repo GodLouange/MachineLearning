@@ -8,6 +8,7 @@ import { FicheCv } from "./components/FicheCv";
 import { FicheOffre } from "./components/FicheOffre";
 import { ResultatMatch } from "./components/ResultatMatch";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { ImportPdf } from "./components/ImportPdf";
 
 const TAILLE_MIN = 50; // identique à lib/analyse.ts
 
@@ -79,26 +80,32 @@ export default function AnalysePage() {
       </header>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Ton CV (texte)
-          <textarea
-            rows={12}
-            value={texteCv}
-            onChange={(e) => setTexteCv(e.target.value)}
-            className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 font-normal"
-            placeholder="Colle ici le contenu de ton CV"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          L&apos;offre d&apos;alternance
-          <textarea
-            rows={12}
-            value={texteOffre}
-            onChange={(e) => setTexteOffre(e.target.value)}
-            className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 font-normal"
-            placeholder="Colle ici le texte de l'offre"
-          />
-        </label>
+        <div className="flex flex-col gap-2">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Ton CV (texte ou PDF)
+            <textarea
+              rows={12}
+              value={texteCv}
+              onChange={(e) => setTexteCv(e.target.value)}
+              className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 font-normal"
+              placeholder="Colle ici le contenu de ton CV"
+            />
+          </label>
+          <ImportPdf type="cv" onTexte={setTexteCv} disabled={pending} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            L&apos;offre d&apos;alternance (texte ou PDF)
+            <textarea
+              rows={12}
+              value={texteOffre}
+              onChange={(e) => setTexteOffre(e.target.value)}
+              className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 font-normal"
+              placeholder="Colle ici le texte de l'offre"
+            />
+          </label>
+          <ImportPdf type="offre" onTexte={setTexteOffre} disabled={pending} />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
