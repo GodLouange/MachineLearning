@@ -1,0 +1,150 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { extractFichesAction, matchAction } from "./actions";
+import type { CvFiche, MatchResult, OffreFiche } from "@/lib/schemas";
+import { MESSAGES_UI } from "@/lib/prompts";
+import { FicheCv } from "./components/FicheCv";
+import { FicheOffre } from "./components/FicheOffre";
+import { ResultatMatch } from "./components/ResultatMatch";
+import { ThemeToggle } from "./components/ThemeToggle";
+
+const TAILLE_MIN = 50; // identique à lib/analyse.ts
+
+const BOUTON =
+  "rounded-lg bg-[#4f46e5] px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50";
+
+export default function AnalysePage() {
+  const [texteCv, setTexteCv] = useState("");
+  const [texteOffre, setTexteOffre] = useState("");
+  const [cv, setCv] = useState<CvFiche | null>(null);
+  const [offre, setOffre] = useState<OffreFiche | null>(null);
+  const [match, setMatch] = useState<MatchResult | null>(null);
+  const [erreurs, setErreurs] = useState<string[]>([]);
+  const [pending, startTransition] = useTransition();
+
+  // Étape 1 : l'IA pré-remplit les deux fiches (en parallèle côté serveur).
+  const extraire = () => {
+    setMatch(null);
+    // Vérification immédiate, pour ne pas attendre le serveur pour rien.
+    const tropCourts: string[] = [];
+    if (texteCv.trim().length < TAILLE_MIN) tropCourts.push(`CV : texte trop court (${TAILLE_MIN} caractères minimum).`);
+    if (texteOffre.trim().length < TAILLE_MIN) tropCourts.push(`Offre : texte trop court (${TAILLE_MIN} caractères minimum).`);
+    setErreurs(tropCourts);
+    if (tropCourts.length > 0) return;
+
+    startTransition(async () => {
+      try {
+        const resultat = await extractFichesAction(texteCv, texteOffre);
+        const nouvellesErreurs: string[] = [];
+        if (resultat.cv.ok) setCv(resultat.cv.data);
+        else nouvellesErreurs.push(`CV : ${resultat.cv.error}`);
+        if (resultat.offre.ok) setOffre(resultat.offre.data);
+        else nouvellesErreurs.push(`Offre : ${resultat.offre.error}`);
+        setErreurs(nouvellesErreurs);
+      } catch (e) {
+        console.error(e);
+        setErreurs([MESSAGES_UI.fournisseurIndisponible]);
+      }
+    });
+  };
+
+  // Étape 2 : l'étudiant a vérifié / corrigé les fiches, on calcule le score.
+  const calculer = () => {
+    if (!cv || !offre) return;
+    setErreurs([]);
+    startTransition(async () => {
+      try {
+        const resultat = await matchAction(cv, offre);
+        if (resultat.ok) setMatch(resultat.data);
+        else setErreurs([resultat.error]);
+      } catch (e) {
+        console.error(e);
+        setErreurs([MESSAGES_UI.fournisseurIndisponible]);
+      }
+    });
+  };
+
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 p-8">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Analyse</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Colle ton CV et une offre d&apos;alternance. L&apos;IA pré-remplit les fiches, tu les corriges, puis
+            tu obtiens un score indicatif.
+          </p>
+        </div>
+        <ThemeToggle />
+      </header>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Ton CV (texte)
+          <textarea
+            rows={12}
+            value={texteCv}
+            onChange={(e) => setTexteCv(e.target.value)}
+            className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 font-normal"
+            placeholder="Colle ici le contenu de ton CV"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          L&apos;offre d&apos;alternance
+          <textarea
+            rows={12}
+            value={texteOffre}
+            onChange={(e) => setTexteOffre(e.target.value)}
+            className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 font-normal"
+            placeholder="Colle ici le texte de l'offre"
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={extraire} disabled={pending} className={BOUTON}>
+          {pending ? "Analyse en cours…" : "Extraire les fiches"}
+        </button>
+        {pending && <EnCours />}
+      </div>
+
+      {erreurs.length > 0 && (
+        <div className="rounded-lg bg-red-50 dark:bg-red-950/50 dark:text-red-300 px-3 py-2 text-sm text-red-700">
+          {erreurs.map((e, i) => (
+            <p key={i}>{e}</p>
+          ))}
+        </div>
+      )}
+
+      {(cv || offre) && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {cv && <FicheCv cv={cv} onChange={setCv} />}
+          {offre && <FicheOffre offre={offre} onChange={setOffre} />}
+        </div>
+      )}
+
+      {cv && offre && (
+        <div className="flex flex-wrap items-center gap-3">
+          <button onClick={calculer} disabled={pending} className={BOUTON}>
+            {pending ? "Analyse en cours…" : "Calculer le score"}
+          </button>
+          {pending && <EnCours />}
+        </div>
+      )}
+
+      {match && <ResultatMatch match={match} />}
+
+      <p className="text-xs text-slate-400">{MESSAGES_UI.mentionIA}</p>
+    </main>
+  );
+}
+
+/** Retour visible pendant l'attente : le modèle local est lent. */
+function EnCours() {
+  return (
+    <p role="status" className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#4f46e5] border-t-transparent" />
+      Analyse en cours… cela peut prendre 2 à 4 minutes avec le modèle local.
+    </p>
+  );
+}
