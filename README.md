@@ -1,192 +1,67 @@
-# AlterMatch
+# Matching alternance
 
-AlterMatch aide un étudiant à comparer son CV à une offre d'alternance : l'IA extrait une fiche structurée du CV et de l'offre, calcule un score expliqué (points forts, manques, pistes de progression) et, à terme, propose un brouillon de lettre de motivation.
+Matching alternance aide un étudiant à repérer les attentes d’une offre auxquelles son CV répond déjà, les points à vérifier et les arguments qu’il peut reprendre dans sa lettre de motivation.
 
-> **AI Act** : l'usage est proche du recrutement, un domaine classé à haut risque. Le score aide l'étudiant à se situer ; il ne sert **jamais** à trier ou classer des candidats. Chaque résultat est affiché comme généré par une IA, indicatif et corrigeable.
+## Équipe
 
-## Membres de l'équipe
+Membres à renseigner par l’équipe avant la remise.
 
-- God-Louange THOMBET-KENDE
-- [Nom Prénom]
-- [Nom Prénom]
+## Démarrage local
 
-## Prérequis
+Prérequis : Node.js 22 ou supérieur, npm et Ollama installé. Lance l’application Ollama ou exécute `ollama serve` si le serveur est arrêté. Dans PowerShell, depuis le dossier du projet :
 
-| Outil | Version | Remarque |
-| --- | --- | --- |
-| Node.js | **20.9.0 ou plus** | Minimum exigé par Next.js 16.5.1 (`engines` de `next`). Testé avec Node 26.14.0. |
-| npm | fourni avec Node | Testé avec npm 11.21.3. |
-| Git | — | Pour cloner le dépôt. |
-| Ollama | — | Fait tourner le modèle en local. Testé avec Ollama 0.40.21. |
-| Espace disque | ~5,2 Go | Taille du modèle `qwen3:8b`. |
-
-Installer Ollama :
-
-- **macOS** : télécharger l'application sur [ollama.com](https://ollama.com) et la lancer.
-- **Linux** :
-
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
-```
-
-## Installation pas à pas
-
-1. Cloner le dépôt et entrer dans le dossier :
-
-```bash
-git clone https://github.com/GodLouange/MachineLearning.git
-```
-
-```bash
-cd MachineLearning
-```
-
-2. Installer les dépendances :
-
-```bash
-npm install
-```
-
-npm peut afficher des avertissements de conflit de dépendances entre `eslint` et `eslint-config-next` : ils n'empêchent pas l'installation.
-
-Dépendances principales (versions installées) :
-
-| Paquet | Version | Rôle |
-| --- | --- | --- |
-| `next` | 16.5.1 | Framework (App Router, Server Actions) |
-| `react` / `react-dom` | 19.3.1 | Interface |
-| `ai` | 7.1.3 | AI SDK : `generateText`, `Output.object` (sorties structurées) |
-| `@ai-sdk/openai-compatible` | 3.0.102 | Connexion à Ollama via son API compatible OpenAI |
-| `@ai-sdk/react` | 4.0.198 | Hooks React de l'AI SDK (pour la lettre en streaming, à venir) |
-| `zod` | 4.6.7 | Schémas et validation des fiches |
-| `tailwindcss` | 4.3.3 | Styles (avec `@tailwindcss/turbopack` 4.3.3) |
-
-Outils de développement : `typescript` 5.9.3, `eslint` 10.16.0, `eslint-config-next` 16.5.1, `@types/node`, `@types/react`, `@types/react-dom`.
-
-3. Télécharger le modèle (environ 5,2 Go) :
-
-```bash
+```powershell
 ollama pull qwen3:8b
-```
-
-4. Vérifier qu'Ollama répond (la liste doit contenir `qwen3:8b`) :
-
-```bash
-curl http://localhost:11434/v1/models
-```
-
-Si rien ne répond, lancer l'application Ollama (macOS) ou :
-
-```bash
-ollama serve
-```
-
-5. Créer le fichier d'environnement :
-
-```bash
-cp .env.example .env.local
-```
-
-| Variable | Valeur par défaut | Rôle |
-| --- | --- | --- |
-| `OLLAMA_BASE_URL` | `http://localhost:11434/v1` | Adresse de l'API compatible OpenAI d'Ollama |
-| `AI_MODEL` | `qwen3:8b` | Modèle utilisé |
-
-Aucune clé d'API n'est nécessaire. `.env.local` est ignoré par Git ; `.env.example` est versionné.
-
-6. Lancer le serveur de développement :
-
-```bash
+Copy-Item .env.example .env.local
+npm ci
 npm run dev
 ```
 
-Puis ouvrir [http://localhost:3000](http://localhost:3000).
-
-**Accès par l'adresse réseau** : `next dev` affiche aussi une adresse « Network » (par exemple `http://192.0.0.2:3000`). En développement, Next.js bloque par défaut les adresses autres que `localhost` : la page s'affiche mais les boutons ne réagissent pas. L'adresse `192.0.0.2` est autorisée dans `next.config.ts` (`allowedDevOrigins`) ; si votre adresse réseau est différente, ajoutez-la à cette liste ou utilisez `localhost`.
-
-## Scripts disponibles
-
-| Commande | Effet |
-| --- | --- |
-| `npm run dev` | Serveur de développement |
-| `npm run build` | Build de production |
-| `npm run start` | Lance le build de production |
-| `npm run lint` | Vérifie le code avec ESLint |
-
-Test manuel des fonctions d'analyse avec le vrai modèle (CV et offre fictifs, plus un CV contenant une tentative d'injection) :
-
-```bash
-npx tsx scripts/test-analyse.ts
-```
-
-`tsx` n'est pas une dépendance du projet : `npx` le télécharge à la première exécution. Le test prend plusieurs minutes.
+Ouvre [Matching alternance](http://127.0.0.1:3000). Le serveur utilise `AI_MODEL` pour choisir le modèle et `OLLAMA_BASE_URL` pour joindre son API compatible OpenAI. Redémarre Next.js après avoir modifié `.env.local`.
 
 ## Architecture
 
-```
-app/
-  layout.tsx            Mise en page : barre latérale, script du thème (sans flash)
-  page.tsx              Page Analyse (client) : saisie, fiches corrigeables, score
-  actions.ts            Server Actions : extraction des fiches, matching
-  globals.css           Tailwind 4 + variante dark pilotée par la classe .dark
-  api/hello/route.ts    Route de test du premier appel au modèle
-  components/
-    FicheCv.tsx         Fiche du profil, éditable
-    FicheOffre.tsx      Fiche de l'offre, éditable
-    ResultatMatch.tsx   Score, détail de la grille, points forts, manques
-    ThemeToggle.tsx     Sélecteur de thème Clair / Sombre / Auto
-    ui.tsx              Éléments communs (carte, champs, alertes)
-lib/
-  ai.ts                 Fournisseur Ollama (@ai-sdk/openai-compatible) et modèle
-  prompts.ts            Tous les prompts, versionnés
-  schemas.ts            Schémas Zod : CV, offre, matching, outil createApplication
-  analyse.ts            extractCv, extractOffer, computeMatch (testables hors Next)
-  store.ts              Mémoire serveur simple pour la démo (un seul utilisateur)
-scripts/
-  test-analyse.ts       Test réel des fonctions d'analyse
+```text
+Navigateur ── CV + offre ──────────► POST /api/analyse ─► Ollama
+Navigateur ◄── fiches Zod ──────────┘
+Navigateur ── fiches relues ───────► POST /api/analyse ─► Ollama
+Navigateur ◄── bilan Zod ───────────┘
+Navigateur ── historique + fiches ─► POST /api/lettre ──► Ollama
+                                         │              │
+                                         ◄── lireDossier┘
+Navigateur ◄── texte streamé ────────┘
 ```
 
-Flux d'une analyse :
+- Next.js App Router, TypeScript, Tailwind et ESLint. Le fournisseur est configuré côté serveur dans `lib/ollama.ts`, les prompts dans `lib/prompts.ts` et les schémas dans `lib/schemas.ts`.
+- `generateText` et `Output.object` produisent les deux fiches modifiables puis l’estimation de correspondance. Zod valide les entrées et les résultats structurés.
+- `useChat` affiche le texte fourni par `streamText`. Le serveur convertit l’historique récent avec `convertToModelMessages`. L’outil `lireDossier` fournit les fiches relues au modèle et fonctionne en lecture seule.
+- `qwen3:8b` est le modèle local de référence du cours. Un autre modèle doit prendre en charge les sorties JSON structurées et les appels d’outils sur l’API compatible OpenAI d’Ollama.
 
-1. L'étudiant colle le texte de son CV et de l'offre.
-2. **Extraction structurée** : `generateText` avec `Output.object` et les schémas Zod renvoie deux fiches typées et validées (les deux extractions tournent en parallèle côté serveur, dans une seule Server Action).
-3. **L'IA pré-remplit, l'humain corrige** : les fiches s'affichent dans des champs modifiables, avec les champs incertains et les tentatives d'instruction signalés.
-4. **Matching** : les fiches corrigées sont revalidées, puis comparées selon une grille fixe (compétences requises 50, appréciées 10, missions 20, niveau 10, rythme 10).
-5. Le résultat est gardé dans la **mémoire serveur** (`lib/store.ts`) pour la suite (lettre de motivation).
+## Données et transparence
 
-## Choix du modèle
+Le serveur envoie à Ollama le texte collé pour l’extraction, les fiches relues pour le bilan, ainsi que l’historique récent et les fiches utiles à la rédaction. Avec l’adresse par défaut, le traitement reste sur la machine. L’application conserve le parcours en mémoire dans la page. Les journaux applicatifs de consommation contiennent la route, le modèle et les compteurs disponibles. Les fichiers d’environnement locaux sont ignorés par Git.
 
-Le projet utilise **qwen3:8b**, exécuté en local par **Ollama**, via `@ai-sdk/openai-compatible` :
+L’interface signale les productions de l’IA. Le score est une estimation destinée à l’étudiant pour préparer sa candidature. La lettre reste un brouillon à vérifier. La page [Limites connues](http://127.0.0.1:3000/limites) donne des exemples d’erreurs et les moyens de les corriger.
 
-- **Gratuit** : pas de clé d'API, pas de facturation.
-- **Confidentialité** : le CV et l'offre ne quittent pas la machine.
-- **Sorties structurées et outils** : le modèle prend en charge les outils, et Ollama accepte le format `json_schema`. L'option `supportsStructuredOutputs: true` (dans `lib/ai.ts`) est nécessaire pour que le schéma Zod soit réellement envoyé au modèle.
-- **Inconvénient** : la lenteur. qwen3 « réfléchit » avant chaque réponse ; sur la machine de développement, une analyse prend plusieurs minutes.
+## Démonstration
 
-## Prompts versionnés
+1. Clique sur **Charger un exemple fictif**, puis **Extraire avec l’IA**. Vérifie que le formulaire restitue React, TypeScript et Git et que la formation vient du CV.
+2. Corrige les fiches, puis clique sur **Valider les fiches et comparer**. Vérifie que le bilan rapproche les compétences documentées et signale les tests automatisés comme un point à vérifier.
+3. Clique sur **Générer un brouillon**. Vérifie que le texte s’affiche progressivement et reprend les fiches. Essaie **Stop**, **Réessayer** et une demande de retouche.
+4. Repars de l’accueil et utilise **Saisir les fiches à la main** pour tester la correction ou la saisie manuelle. Consulte **Limites connues**.
+5. Pour vérifier le repli, arrête Ollama et relance une extraction. Vérifie le message affiché, puis redémarre le service et réessaie.
 
-Tous les prompts sont dans `lib/prompts.ts`, avec `PROMPT_VERSION` et `PROMPT_CHANGELOG`. Un prompt publié n'est jamais modifié : on crée une nouvelle version (V1 → V2) et on note la raison dans le changelog.
+## Vérifications techniques
 
-## Limites connues
+```powershell
+npm run lint
+npm run typecheck
+npm run build
+```
 
-Le détail sera dans `LIMITES.md` (à venir). Limites déjà constatées :
+Les appels au modèle ont un plafond de sortie et les étapes de rédaction sont limitées à deux. Les documents et les instructions de retouche ont une longueur maximale. Les sorties textuelles sont affichées comme du texte par React.
 
-- **Lenteur** : de 1 min 30 à plus de 3 min par appel au modèle ; l'extraction des deux fiches a pris entre 6 et 8 minutes lors d'un test dans l'interface.
-- **Score parfois incohérent** : lors d'un test, le modèle a donné 83 alors que sa propre grille donnait 82, et il a accordé des points pour des compétences appréciées absentes du CV (le score juste était 72).
-- **Valeurs parfois inventées** : par exemple une structure « Université » qui n'apparaissait pas dans le CV, ou une durée de stage approximative.
+## Ressources
 
-## État d'avancement
-
-Fait :
-
-- Base : connexion à Ollama, premier appel serveur (`/api/hello`)
-- Schémas Zod et prompts versionnés
-- Extraction structurée, matching et page Analyse (fiches corrigeables, score expliqué, mentions IA)
-- Thème Clair / Sombre / Auto
-
-À venir :
-
-- Lettre de motivation en streaming, avec les outils `getCvProfile`, `getOfferDetails` et `createApplication` (validation obligatoire de l'étudiant)
-- Page Candidatures
-- `LIMITES.md`
-- Évaluation
+- [Documentation AI SDK](https://ai-sdk.dev/)
+- [Annonce AI SDK 7](https://vercel.com/changelog/ai-sdk-7)
