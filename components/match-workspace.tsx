@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { exampleCv, exampleOfferClose, exampleOfferFar } from "@/lib/examples";
 import type { ReferentielResult } from "@/lib/referentiel";
 import type { Cv, Match, Offer } from "@/lib/schemas";
@@ -41,9 +41,12 @@ function band(score: number): string {
 
 export function MatchWorkspace() {
   const [cvText, setCvText] = useState("");
+  const [cvFileName, setCvFileName] = useState<string | null>(null);
+  const [readingPdf, setReadingPdf] = useState(false);
   const [offerText, setOfferText] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [running, setRunning] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -65,6 +68,12 @@ export function MatchWorkspace() {
   const resultRef = useRef<HTMLElement | null>(null);
 
   const started = privacy !== null || running || runError !== null;
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => setElapsed((value) => value + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
   const score = match ? Math.round(match.score) : null;
   const strengths = match?.strengths ?? draft.strengths ?? [];
   const gaps = match?.gaps ?? draft.gaps ?? [];
@@ -97,6 +106,37 @@ export function MatchWorkspace() {
     setPromptVersion(null);
   }
 
+  async function onPdf(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setReadingPdf(true);
+    setFormError(null);
+    setCvFileName(null);
+    try {
+      const body = new FormData();
+      body.set("cv", file);
+      const response = await fetch("/api/cv", { method: "POST", body });
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+        text?: string;
+        truncated?: boolean;
+      } | null;
+      if (!response.ok || !payload?.text) {
+        throw new Error(payload?.error || "Le PDF n'a pas pu être lu.");
+      }
+      setCvText(payload.text);
+      setCvFileName(file.name);
+      if (payload.truncated) {
+        setFormError("Le PDF est long : seules les 12 000 premiers caractères ont été gardés.");
+      }
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Le PDF n'a pas pu être lu.");
+    } finally {
+      setReadingPdf(false);
+    }
+  }
+
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setFormError(null);
@@ -109,6 +149,7 @@ export function MatchWorkspace() {
       return;
     }
     resetResults();
+    setElapsed(0);
     const controller = new AbortController();
     abortRef.current = controller;
     setRunning(true);
@@ -252,18 +293,38 @@ export function MatchWorkspace() {
           une note de la personne. Tu peux retirer ton nom et ton adresse, ils ne servent pas.
         </p>
 
-        <label className="mt-6 block text-sm font-medium" htmlFor="cv">
-          CV en texte
-        </label>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <label className="text-sm font-medium" htmlFor="cv">
+            CV
+          </label>
+          <label className="cursor-pointer rounded-full border border-line bg-sand px-3 py-1.5 text-sm text-ink hover:border-ink">
+            {readingPdf ? "Lecture du PDF…" : "Choisir un PDF"}
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              className="sr-only"
+              disabled={running || readingPdf}
+              onChange={onPdf}
+            />
+          </label>
+        </div>
         <textarea
           id="cv"
           lang="fr"
           value={cvText}
-          onChange={(event) => setCvText(event.target.value)}
+          onChange={(event) => {
+            setCvText(event.target.value);
+            setCvFileName(null);
+          }}
           className="mt-2 min-h-52 w-full resize-y rounded-2xl border border-line bg-paper px-3 py-3 text-sm leading-relaxed outline-none focus-visible:border-ink"
-          placeholder="Formation, expériences, compétences. Pas une image, pas un PDF scanné."
+          placeholder="Colle le texte, ou choisis un PDF. Un scan sans texte ne se lit pas."
           maxLength={12000}
         />
+        {cvFileName ? (
+          <p className="mt-2 text-sm text-pine">
+            Texte repris de {cvFileName}. Tu peux le corriger avant l&apos;envoi.
+          </p>
+        ) : null}
         <p className="mt-1 text-right text-xs text-muted">{cvText.length} / 12 000</p>
 
         <label className="mt-4 block text-sm font-medium" htmlFor="offer">
@@ -289,8 +350,8 @@ export function MatchWorkspace() {
           />
           <span>
             Je prépare ma candidature. Cet indice ne classe pas des candidats et ne décide pas à la
-            place d&apos;un recruteur. Le texte est envoyé à Google Gemini après masquage des e-mails
-            et des téléphones.
+            place d&apos;un recruteur. Le texte est envoyé à Ollama sur cette machine, après
+            masquage des e-mails et des téléphones.
           </span>
         </label>
 
@@ -352,11 +413,18 @@ export function MatchWorkspace() {
               })}
             </ol>
 
+            {running ? (
+              <p className="text-sm text-ink">
+                {PHASES.find((phase) => phase.id === activePhase)?.label ?? "Démarrage"} · {elapsed} s.
+                Le compteur avance même quand Ollama réfléchit encore.
+              </p>
+            ) : null}
             {privacy ? (
               <p className="text-sm text-muted">
                 {privacy.emails + privacy.phones === 0
-                  ? "Aucun e-mail ni téléphone détecté. Le nom, l'école ou l'adresse partent quand même s'ils sont dans le texte."
-                  : `${privacy.emails} e-mail(s) et ${privacy.phones} téléphone(s) masqués avant l'envoi au modèle.`}
+                  ? "Aucun e-mail ni téléphone dans le texte. Le nom, l'école et la ville restent lisibles par Ollama, uniquement sur cet ordinateur."
+                  : `${privacy.emails} e-mail(s) et ${privacy.phones} téléphone(s) retirés du texte. Le reste est lu par Ollama sur cet ordinateur.`}
+                {running ? " Une étape peut prendre plusieurs minutes : le modèle tourne sur le processeur." : ""}
               </p>
             ) : null}
 

@@ -1,12 +1,6 @@
-import {
-  generateText,
-  Output,
-  streamText,
-  tool,
-  type LanguageModelUsage,
-} from "ai";
+import { generateText, streamText, tool, type LanguageModelUsage } from "ai";
 import { ancrerSurExtraction, referentielInputSchema, referentielResultSchema, type ReferentielResult } from "@/lib/referentiel";
-import { getLanguageModel, modelId, thinking } from "@/lib/model";
+import { getLanguageModel, localModelOptions, modelId, ollamaBaseUrl } from "@/lib/model";
 import { prompts, PROMPT_VERSION } from "@/lib/prompts";
 import { assertPasteable, redactContacts } from "@/lib/redact";
 import { cvSchema, matchSchema, offerSchema, type Cv, type Match, type Offer } from "@/lib/schemas";
@@ -49,14 +43,75 @@ function issuesOf(error: { issues: { path: PropertyKey[]; message: string }[] })
     .join(" ; ");
 }
 
+const SHAPE_CV =
+  '{"formation":{"intitule":"","etablissement":"","niveau":""},"experiences":[{"intitule":"","contexte":"","faits":[""]}],"competences":[""],"langues":[""],"disponibilite":""}';
+const SHAPE_OFFER =
+  '{"intitule":"","organisation":"","localisation":"","niveauAttendu":"","rythme":"","missions":[""],"competencesRequises":[""],"competencesSouhaitees":[""]}';
+const SHAPE_MATCH = '{"score":0,"strengths":[""],"gaps":[""],"explanation":""}';
+
+function callSignal(parent?: AbortSignal): AbortSignal {
+  const deadline = AbortSignal.timeout(8 * 60 * 1000);
+  return parent ? AbortSignal.any([parent, deadline]) : deadline;
+}
+
+function normalizeJson(value: unknown): unknown {
+  if (typeof value === "string") return value.trim() || "Non indiqué";
+  if (Array.isArray(value)) {
+    return value.map(normalizeJson).filter((item) => item !== "Non indiqué");
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeJson(item)]));
+  }
+  return value;
+}
+
+function normalizeExtraction(tag: "cv" | "offre", value: unknown): unknown {
+  const normalized = normalizeJson(value);
+  if (!normalized || typeof normalized !== "object" || Array.isArray(normalized)) return normalized;
+  const record = normalized as Record<string, unknown>;
+  if (tag === "cv" && typeof record.formation === "string") {
+    record.formation = {
+      intitule: record.formation,
+      etablissement: "Non indiqué",
+      niveau: "Non indiqué",
+    };
+  }
+  if (tag === "cv" && Array.isArray(record.experiences)) {
+    record.experiences = record.experiences.map((item) =>
+      typeof item === "string" ? { intitule: item, contexte: "Non indiqué", faits: [] } : item,
+    );
+  }
+  return record;
+}
+
+function parseModelJson(text: string): unknown {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const raw = (fenced?.[1] ?? text).trim();
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  if (start < 0 || end <= start) {
+    throw new Error("Réponse sans objet JSON.");
+  }
+  return JSON.parse(raw.slice(start, end + 1));
+}
+
+function isTimeout(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  if (error.name === "TimeoutError") return true;
+  const cause = "cause" in error ? error.cause : undefined;
+  return cause instanceof Error && cause.name === "TimeoutError";
+}
+
 function publicModelError(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
-  if (message.startsWith("Clé API manquante")) return message;
-  if (/API key|API_KEY|permission|unauth/i.test(message)) {
-    return "La clé API a été refusée. Vérifie GOOGLE_GENERATIVE_AI_API_KEY dans .env.local.";
+  if (isTimeout(error)) {
+    return "Ollama n'a pas fini une étape en 8 minutes. Relance l'analyse. Le compteur doit avancer ; s'il reste à zéro, recharge la page.";
   }
-  if (/quota|429|resource exhausted/i.test(message)) {
-    return "Le quota du modèle est atteint. Réessaie plus tard : aucun indice n'a été retenu pour cet essai.";
+  if (/ECONNREFUSED|fetch failed|ENOTFOUND|network/i.test(message)) {
+    return `Ollama ne répond pas sur ${ollamaBaseUrl()}. Ouvre l'application Ollama, puis réessaie.`;
+  }
+  if (/not found/i.test(message) && /model/i.test(message)) {
+    return `Le modèle ${modelId()} n'est pas installé. Dans un terminal : ollama pull ${modelId()}`;
   }
   if (error instanceof Error && /^(Le CV|L'offre|Ce champ)/.test(error.message)) {
     return error.message;
@@ -75,20 +130,29 @@ async function extractObject<T>(
   let reminder = "";
   let lastIssues = "objet illisible";
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    const shape = tag === "cv" ? SHAPE_CV : SHAPE_OFFER;
     const result = await generateText({
       model: getLanguageModel(),
-      output: Output.object({ schema: schema as never }),
-      instructions,
+      instructions: `${instructions}\nRéponds uniquement avec un JSON de cette forme, sans markdown : ${shape}`,
       prompt: reminder
-        ? `<${tag}>\n${source}\n</${tag}>\n\nLa tentative précédente ne respectait pas le schéma (${lastIssues}). Reprends uniquement les faits du texte.`
-        : `<${tag}>\n${source}\n</${tag}>`,
-      providerOptions: thinking("minimal"),
-      maxOutputTokens: 4096,
-      abortSignal: signal,
-      maxRetries: 1,
+        ? `/no_think\n<${tag}>\n${source}\n</${tag}>\n\nLa tentative précédente ne respectait pas le schéma (${lastIssues}). Reprends uniquement les faits du texte.`
+        : `/no_think\n<${tag}>\n${source}\n</${tag}>`,
+      temperature: 0.2,
+      maxOutputTokens: 280,
+      providerOptions: localModelOptions(),
+      abortSignal: callSignal(signal),
+      maxRetries: 0,
     });
     addUsage(totals, result.usage);
-    const parsed = schema.safeParse(result.output);
+    let payload: unknown;
+    try {
+      payload = normalizeExtraction(tag, parseModelJson(result.text));
+    } catch {
+      lastIssues = "JSON illisible";
+      reminder = lastIssues;
+      continue;
+    }
+    const parsed = schema.safeParse(payload);
     if (parsed.success) return parsed.data;
     lastIssues = issuesOf(parsed.error);
     reminder = lastIssues;
@@ -98,12 +162,6 @@ async function extractObject<T>(
       ? "CV illisible pour l'extraction. Colle un texte plus simple (formation, expériences, compétences), ou saisis-le à la main."
       : "L'offre est illisible pour l'extraction. Colle les missions et les compétences demandées en texte.",
   );
-}
-
-function stringsOf(value: unknown): string[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  const items = value.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
-  return items.length ? items : undefined;
 }
 
 export async function* analyze(
@@ -155,12 +213,13 @@ export async function* analyze(
     const toolPass = await generateText({
       model: getLanguageModel(),
       instructions: prompts.callReferentiel,
-      prompt: `CV extrait :\n${JSON.stringify(cv)}\n\nOffre extraite :\n${JSON.stringify(offer)}`,
+      prompt: `/no_think\nCV extrait :\n${JSON.stringify(cv)}\n\nOffre extraite :\n${JSON.stringify(offer)}`,
       tools: { consulterReferentiel: referentielTool },
       toolChoice: { type: "tool", toolName: "consulterReferentiel" },
-      providerOptions: thinking("minimal"),
-      maxOutputTokens: 2048,
-      abortSignal: signal,
+      temperature: 0.2,
+      maxOutputTokens: 280,
+      providerOptions: localModelOptions(),
+      abortSignal: callSignal(signal),
       maxRetries: 1,
     });
     addUsage(totals, toolPass.usage);
@@ -179,54 +238,46 @@ export async function* analyze(
     yield { type: "tool", name: "consulterReferentiel", output: grounded.data };
 
     yield { type: "status", phase: "analyse", label: "Indice de préparation" };
-    const matchPrompt = `CV extrait :\n${JSON.stringify(cv)}\n\nOffre extraite :\n${JSON.stringify(offer)}\n\nRésultat du référentiel :\n${JSON.stringify(grounded.data)}`;
-    const matchStream = streamText({
+    const matchPrompt = `/no_think\nCV extrait :\n${JSON.stringify(cv)}\n\nOffre extraite :\n${JSON.stringify(offer)}\n\nRésultat du référentiel :\n${JSON.stringify(grounded.data)}`;
+    const matchResult = await generateText({
       model: getLanguageModel(),
-      instructions: prompts.match,
+      instructions: `${prompts.match}\nRéponds uniquement avec ce JSON, sans markdown : ${SHAPE_MATCH}`,
       prompt: matchPrompt,
-      output: Output.object({
-        schema: matchSchema,
-        name: "indice_de_preparation",
-        description:
-          "Indice personnel pour préparer une candidature. Pas une décision de recrutement.",
-      }),
-      providerOptions: thinking("low"),
-      maxOutputTokens: 4096,
-      abortSignal: signal,
-      maxRetries: 1,
+      temperature: 0.2,
+      maxOutputTokens: 280,
+      providerOptions: localModelOptions(),
+      abortSignal: callSignal(signal),
+      maxRetries: 0,
     });
-
+    addUsage(totals, matchResult.usage);
+    let matchPayload: unknown = null;
     try {
-      for await (const partial of matchStream.partialOutputStream) {
-        if (!partial || typeof partial !== "object") continue;
-        const record = partial as Record<string, unknown>;
-        yield {
-          type: "match-partial",
-          strengths: stringsOf(record.strengths),
-          gaps: stringsOf(record.gaps),
-          explanation: typeof record.explanation === "string" ? record.explanation : undefined,
-        };
+      matchPayload = normalizeJson(parseModelJson(matchResult.text));
+      if (matchPayload && typeof matchPayload === "object" && "score" in matchPayload) {
+        const score = (matchPayload as { score: unknown }).score;
+        if (typeof score === "string") (matchPayload as { score: number }).score = Number(score);
       }
-    } catch (error) {
-      if (signal?.aborted) return;
-      console.error("Flux d'indice interrompu", error instanceof Error ? error.name : "unknown");
+    } catch {
+      matchPayload = null;
     }
-    addUsage(totals, await matchStream.usage);
-
-    let match = matchSchema.safeParse(await matchStream.output);
+    let match = matchSchema.safeParse(matchPayload);
     if (!match.success) {
       const repair = await generateText({
         model: getLanguageModel(),
-        instructions: prompts.match,
-        prompt: `${matchPrompt}\n\nLa réponse précédente ne respectait pas le schéma (${issuesOf(match.error)}). Produis un objet valide, sans inventer de faits.`,
-        output: Output.object({ schema: matchSchema, name: "indice_de_preparation" }),
-        providerOptions: thinking("low"),
-        maxOutputTokens: 4096,
-        abortSignal: signal,
-        maxRetries: 1,
+        instructions: `${prompts.match}\nRéponds uniquement avec ce JSON, sans markdown : ${SHAPE_MATCH}`,
+        prompt: `${matchPrompt}\n\nLa réponse précédente était invalide (${issuesOf(match.error)}). Reprends sans inventer de faits.`,
+        temperature: 0.2,
+        maxOutputTokens: 280,
+        providerOptions: localModelOptions(),
+        abortSignal: callSignal(signal),
+        maxRetries: 0,
       });
       addUsage(totals, repair.usage);
-      match = matchSchema.safeParse(repair.output);
+      try {
+        match = matchSchema.safeParse(parseModelJson(repair.text));
+      } catch {
+        match = matchSchema.safeParse(null);
+      }
     }
     if (!match.success) {
       yield {
@@ -244,9 +295,10 @@ export async function* analyze(
       model: getLanguageModel(),
       instructions: prompts.letter,
       prompt: `${matchPrompt}\n\nIndice validé :\n${JSON.stringify(match.data)}`,
-      providerOptions: thinking("minimal"),
-      maxOutputTokens: 2048,
-      abortSignal: signal,
+      temperature: 0.2,
+      maxOutputTokens: 280,
+      providerOptions: localModelOptions(),
+      abortSignal: callSignal(signal),
       maxRetries: 1,
     });
 
@@ -276,6 +328,14 @@ export async function* analyze(
       usage: totals,
     };
   } catch (error) {
+    if (isTimeout(error)) {
+      yield {
+        type: "error",
+        fatal: true,
+        message: publicModelError(error),
+      };
+      return;
+    }
     if (signal?.aborted || (error instanceof Error && error.name === "AbortError")) return;
     console.error("Analyse interrompue", error instanceof Error ? error.name : "unknown");
     yield { type: "error", message: publicModelError(error), fatal: true };

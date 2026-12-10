@@ -27,12 +27,10 @@ async function runCase(name: string, offer: string): Promise<Match> {
   return match;
 }
 
+async function main() {
 loadLocalEnv();
 
-if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-  console.error("GOOGLE_GENERATIVE_AI_API_KEY manquante. Évaluation modèle non lancée.");
-  process.exit(1);
-}
+console.log("Évaluation via Ollama. Le modèle doit déjà être lancé en local.");
 
 const close = await runCase("offre proche", exampleOfferClose);
 const far = await runCase("offre éloignée", exampleOfferFar);
@@ -58,3 +56,9 @@ console.log(
     2,
   ),
 );
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

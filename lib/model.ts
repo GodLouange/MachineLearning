@@ -1,31 +1,41 @@
-import { google } from "@ai-sdk/google";
+import { createOllama } from "ollama-ai-provider-v2";
 
-export const DEFAULT_MODEL_ID = "gemini-3.6-flash";
+export const DEFAULT_MODEL_ID = "qwen3:8b";
+export const DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434";
 
 export function modelId(): string {
-  const configured = process.env.GEMINI_MODEL?.trim();
+  const configured = process.env.OLLAMA_MODEL?.trim();
   return configured || DEFAULT_MODEL_ID;
 }
 
-export function assertModelConfigured(): void {
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
-    throw new Error(
-      "Clé API manquante. Copie .env.example vers .env.local, renseigne GOOGLE_GENERATIVE_AI_API_KEY, puis relance npm run dev.",
-    );
-  }
+export function ollamaBaseUrl(): string {
+  const configured = process.env.OLLAMA_BASE_URL?.trim() || DEFAULT_OLLAMA_BASE_URL;
+  return configured.replace(/\/$/, "").replace(/\/(v1|api)$/, "");
 }
 
-export function getLanguageModel() {
-  assertModelConfigured();
-  return google(modelId());
-}
-
-export function thinking(level: "minimal" | "low") {
+export function localModelOptions() {
   return {
-    google: {
-      thinkingConfig: {
-        thinkingLevel: level,
+    ollama: {
+      think: false,
+      options: {
+        num_ctx: 8192,
+        num_predict: 280,
+        temperature: 0.2,
       },
     },
   };
+}
+
+export function getLanguageModel() {
+  const ollama = createOllama({
+    baseURL: `${ollamaBaseUrl()}/api`,
+  });
+  return ollama.chat(modelId(), {
+    think: false,
+    options: {
+      num_ctx: 8192,
+      num_predict: 600,
+      temperature: 0.2,
+    },
+  });
 }

@@ -15,9 +15,9 @@ const rows = [
   },
   {
     limite: "L'extraction échoue sur un CV en image",
-    exemple: "Un PDF scanné, ou un champ qui ne contient que « cv.pdf ».",
+    exemple: "Un PDF scanné, photo du CV, sans texte sélectionnable.",
     parade:
-      "Message d'erreur avant l'appel au modèle. La saisie manuelle reste possible : colle le texte ou réécris formation, expériences et compétences.",
+      "Le bouton « Choisir un PDF » lit le texte d'un PDF normal et le met dans le champ. Si le fichier est un scan, un message le dit et la saisie manuelle reste possible.",
   },
   {
     limite: "Usage proche du recrutement, classé à haut risque par l'AI Act",
@@ -44,10 +44,10 @@ const rows = [
       "Le prompt interdit les faits absents et impose [à compléter]. Après le flux, le texte est éditable. Le titre reste « brouillon à reprendre ».",
   },
   {
-    limite: "Des données personnelles partent chez le fournisseur",
+    limite: "Le texte du CV quitte le navigateur",
     exemple: "E-mail, téléphone, adresse encore présents dans le collage.",
     parade:
-      "E-mails et téléphones sont masqués avant l'appel. Le compte rendu l'affiche. Le reste (nom, adresse, école) n'est pas stocké ici, mais il est envoyé si tu le laisses : la page le dit avant l'envoi.",
+      "L'appel reste sur cette machine, vers Ollama : rien n'est envoyé sur Internet. E-mails et téléphones sont retirés du texte. Le nom, l'école et la ville restent, parce que l'indice en a besoin, et le compte rendu le dit.",
   },
   {
     limite: "La sortie structurée est mal formée",

@@ -42,6 +42,13 @@ export async function POST(request: Request) {
           encoder.encode(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`),
         );
       };
+      const ping = setInterval(() => {
+        try {
+          controller.enqueue(encoder.encode(`: ping\n\n`));
+        } catch {
+          clearInterval(ping);
+        }
+      }, 3000);
       try {
         for await (const event of analyze(cvText, offerText, request.signal)) {
           send(event);
@@ -56,6 +63,7 @@ export async function POST(request: Request) {
           });
         }
       } finally {
+        clearInterval(ping);
         controller.close();
       }
     },
