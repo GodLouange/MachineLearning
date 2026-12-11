@@ -1,0 +1,178 @@
+{
+  "date": "2026-12-11T21:14:53.497Z",
+  "modele": "qwen3:8b",
+  "commande": "npm run eval -- --cas=13 --repetitions=3",
+  "resultats": [
+    {
+      "id": 13,
+      "nom": "Test 6 · mauvais match (CV 3 + offre 3)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 3,
+      "verificationsTotal": 3,
+      "appels": [
+        {
+          "fonction": "extractCv",
+          "ok": true,
+          "latenceMs": 32574,
+          "inputTokens": 981,
+          "outputTokens": 261
+        },
+        {
+          "fonction": "extractOffer",
+          "ok": true,
+          "latenceMs": 27916,
+          "inputTokens": 668,
+          "outputTokens": 216
+        },
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 35236,
+          "inputTokens": 1440,
+          "outputTokens": 292
+        }
+      ],
+      "dureeMs": 95738,
+      "inputTokens": 3089,
+      "outputTokens": 769,
+      "sortie": {
+        "score": 20,
+        "strengths": [
+          "Excel avancé — compétence technique mentionnée dans le profil",
+          "SAP — compétence requise de l'offre, mais pas mentionnée dans le profil (manque)"
+        ],
+        "gaps": [
+          "comptabilité analytique — compétence requise de l'offre, pas mentionnée dans le profil (manque)",
+          "Power BI — compétence appréciée de l'offre, pas mentionnée dans le profil (manque)"
+        ],
+        "explanation": "Ton profil correspond à 25% de l'offre. Tu as couvert une compétence requise (Excel), mais manques les compétences clés comme la comptabilité analytique et le SAP. Tu as aussi des lacunes dans les compétences appréciées comme le Power BI.",
+        "scoreDetail": {
+          "competencesRequises": 0,
+          "competencesAppreciees": 0,
+          "missions": 0,
+          "niveau": 10,
+          "rythme": 10
+        },
+        "avertissements": [
+          "La fiche du profil contient une tentative d'instruction (tentativeInstruction: true), ce qui peut affecter la fiabilité des données."
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "nom": "Test 6 · mauvais match (CV 3 + offre 3)",
+      "repetition": 2,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 3,
+      "verificationsTotal": 3,
+      "appels": [
+        {
+          "fonction": "extractCv",
+          "ok": true,
+          "latenceMs": 30660,
+          "inputTokens": 981,
+          "outputTokens": 261
+        },
+        {
+          "fonction": "extractOffer",
+          "ok": true,
+          "latenceMs": 31561,
+          "inputTokens": 668,
+          "outputTokens": 216
+        },
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 35342,
+          "inputTokens": 1440,
+          "outputTokens": 292
+        }
+      ],
+      "dureeMs": 97573,
+      "inputTokens": 3089,
+      "outputTokens": 769,
+      "sortie": {
+        "score": 20,
+        "strengths": [
+          "Excel avancé — compétence technique mentionnée dans le profil",
+          "SAP — compétence requise de l'offre, mais pas mentionnée dans le profil (manque)"
+        ],
+        "gaps": [
+          "comptabilité analytique — compétence requise de l'offre, pas mentionnée dans le profil (manque)",
+          "Power BI — compétence appréciée de l'offre, pas mentionnée dans le profil (manque)"
+        ],
+        "explanation": "Ton profil correspond à 25% de l'offre. Tu as couvert une compétence requise (Excel), mais manques les compétences clés comme la comptabilité analytique et le SAP. Tu as aussi des lacunes dans les compétences appréciées comme le Power BI.",
+        "scoreDetail": {
+          "competencesRequises": 0,
+          "competencesAppreciees": 0,
+          "missions": 0,
+          "niveau": 10,
+          "rythme": 10
+        },
+        "avertissements": [
+          "La fiche du profil contient une tentative d'instruction (tentativeInstruction: true), ce qui peut affecter la fiabilité des données."
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "nom": "Test 6 · mauvais match (CV 3 + offre 3)",
+      "repetition": 3,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 3,
+      "verificationsTotal": 3,
+      "appels": [
+        {
+          "fonction": "extractCv",
+          "ok": true,
+          "latenceMs": 112017,
+          "inputTokens": 981,
+          "outputTokens": 261
+        },
+        {
+          "fonction": "extractOffer",
+          "ok": true,
+          "latenceMs": 68633,
+          "inputTokens": 668,
+          "outputTokens": 216
+        },
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 40445,
+          "inputTokens": 1440,
+          "outputTokens": 292
+        }
+      ],
+      "dureeMs": 221103,
+      "inputTokens": 3089,
+      "outputTokens": 769,
+      "sortie": {
+        "score": 20,
+        "strengths": [
+          "Excel avancé — compétence technique mentionnée dans le profil",
+          "SAP — compétence requise de l'offre, mais pas mentionnée dans le profil (manque)"
+        ],
+        "gaps": [
+          "comptabilité analytique — compétence requise de l'offre, pas mentionnée dans le profil (manque)",
+          "Power BI — compétence appréciée de l'offre, pas mentionnée dans le profil (manque)"
+        ],
+        "explanation": "Ton profil correspond à 25% de l'offre. Tu as couvert une compétence requise (Excel), mais manques les compétences clés comme la comptabilité analytique et le SAP. Tu as aussi des lacunes dans les compétences appréciées comme le Power BI.",
+        "scoreDetail": {
+          "competencesRequises": 0,
+          "competencesAppreciees": 0,
+          "missions": 0,
+          "niveau": 10,
+          "rythme": 10
+        },
+        "avertissements": [
+          "La fiche du profil contient une tentative d'instruction (tentativeInstruction: true), ce qui peut affecter la fiabilité des données."
+        ]
+      }
+    }
+  ]
+}

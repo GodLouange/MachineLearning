@@ -378,7 +378,7 @@ export const MESSAGES_UI = {
     "Ce document contient des consignes adressées à l'IA. Elles ont été ignorées.",
   fournisseurIndisponible:
     "Le service d'analyse est momentanément indisponible. Ta saisie est conservée, réessaie dans quelques minutes.",
-  limiteAtteinte: "Tu as atteint la limite d'analyses pour aujourd'hui. Elle sera réinitialisée demain.",
+  limiteAtteinte: "Tu as atteint la limite d'utilisation pour aujourd'hui.",
   mentionIA:
     "Résultat généré par une IA. Le score est indicatif et peut se tromper : vérifie chaque point. " +
     "Il t'aide à te situer et ne sert jamais à classer des candidats.",
@@ -415,4 +415,12 @@ export const PROMPTS = {
   offerExtraction: OFFER_EXTRACTION_SYSTEM_V1,
   matching: MATCHING_SYSTEM_V2,
   lettre: LETTRE_SYSTEM_V2,
+} as const;
+
+/** Nom de la version active de chaque prompt, enregistré dans les traces (lib/trace.ts). */
+export const PROMPTS_VERSIONS = {
+  cvExtraction: "CV_EXTRACTION_SYSTEM_V2",
+  offerExtraction: "OFFER_EXTRACTION_SYSTEM_V1",
+  matching: "MATCHING_SYSTEM_V2",
+  lettre: "LETTRE_SYSTEM_V2",
 } as const;

@@ -80,4 +80,12 @@ assert.equal(recalculerScore(matchModele, cv, { ...offre, offreTropVague: true }
 // 6. Aucune compétence appréciée dans l'offre : 10 points.
 assert.equal(pointsCompetences(cv, { ...offre, competencesAppreciees: [] }).competencesAppreciees, 10);
 
-console.log("OK : 6 groupes de vérifications passés.", resultat.scoreDetail, "→", resultat.score);
+// 7. Formulations autour du nom (constaté avec npm run eval) : « connaissance de dbt », « SQL (PostgreSQL) ».
+const cvHugo: CvFiche = { ...cv, competencesTechniques: ["SQL (PostgreSQL)", "dbt", "Git"], experiences: [] };
+assert.equal(estCouverte("connaissance de dbt", cvHugo), true);
+assert.equal(estCouverte("Connaissance de Git", cvHugo), true);
+assert.equal(estCouverte("SQL", cvHugo), true);
+assert.equal(estCouverte("maîtrise de Power BI", cvHugo), false);
+assert.equal(pointsCompetences(cvHugo, { ...offre, competencesAppreciees: ["connaissance de dbt", "connaissance de Git"] }).competencesAppreciees, 10);
+
+console.log("OK : 7 groupes de vérifications passés.", resultat.scoreDetail, "→", resultat.score);

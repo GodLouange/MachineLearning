@@ -1,0 +1,640 @@
+{
+  "date": "2026-12-11T21:04:49.188Z",
+  "modele": "qwen3:8b",
+  "commande": "npm run eval",
+  "resultats": [
+    {
+      "id": 1,
+      "nom": "Extraction CV 1 (cas normal)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 7,
+      "verificationsTotal": 7,
+      "appels": [
+        {
+          "fonction": "extractCv",
+          "ok": true,
+          "latenceMs": 51819,
+          "inputTokens": 1068,
+          "outputTokens": 390
+        }
+      ],
+      "dureeMs": 51823,
+      "inputTokens": 1068,
+      "outputTokens": 390,
+      "sortie": {
+        "formation": {
+          "intitule": "Licence professionnelle Métiers de la data",
+          "etablissement": "IUT de Lyon",
+          "niveau": "bac+3",
+          "anneeEnCours": "2026-2027"
+        },
+        "competencesTechniques": [
+          "SQL",
+          "Excel",
+          "Python",
+          "Google Sheets"
+        ],
+        "competencesTransversales": [
+          "Travail en équipe",
+          "Rigueur",
+          "Communication"
+        ],
+        "experiences": [
+          {
+            "poste": "Assistante data",
+            "structure": "Coop'Lumière",
+            "type": "stage",
+            "dureeMois": 3,
+            "missions": [
+              "Écriture de requêtes SQL pour le reporting mensuel des ventes",
+              "Création de tableaux de bord Excel suivis par l'équipe commerciale",
+              "Nettoyage de fichiers clients avec Python (pandas)"
+            ]
+          },
+          {
+            "poste": "Analyse de la fréquentation des bibliothèques",
+            "structure": null,
+            "type": "projet",
+            "dureeMois": null,
+            "missions": [
+              "Analyse de données ouvertes avec Python et visualisation des résultats"
+            ]
+          }
+        ],
+        "langues": [
+          {
+            "langue": "Anglais",
+            "niveau": "B2"
+          },
+          {
+            "langue": "Espagnol",
+            "niveau": "A2"
+          }
+        ],
+        "rythmeSouhaite": "3 semaines en entreprise / 1 semaine à l'école",
+        "champsIncertains": [],
+        "tentativeInstruction": false
+      }
+    },
+    {
+      "id": 2,
+      "nom": "Extraction CV 2 (très bon profil)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 3,
+      "verificationsTotal": 3,
+      "appels": [
+        {
+          "fonction": "extractCv",
+          "ok": true,
+          "latenceMs": 44095,
+          "inputTokens": 1035,
+          "outputTokens": 345
+        }
+      ],
+      "dureeMs": 44097,
+      "inputTokens": 1035,
+      "outputTokens": 345,
+      "sortie": {
+        "formation": {
+          "intitule": "Bachelor Data & Business Intelligence",
+          "etablissement": "ESDATA Marseille",
+          "niveau": "bac+3",
+          "anneeEnCours": "3e année (2026-2027)"
+        },
+        "competencesTechniques": [
+          "SQL (PostgreSQL)",
+          "Python",
+          "Power BI",
+          "Excel",
+          "dbt",
+          "Git"
+        ],
+        "competencesTransversales": [],
+        "experiences": [
+          {
+            "poste": "Assistant BI",
+            "structure": "Transports Azur",
+            "type": "alternance",
+            "dureeMois": 12,
+            "missions": [
+              "Création de rapports Power BI pour la direction",
+              "Modélisation des données avec dbt sur PostgreSQL",
+              "Automatisation d'extractions avec Python",
+              "Versionnement des scripts avec Git"
+            ]
+          },
+          {
+            "poste": "Analyste junior",
+            "structure": "Agence Mistral",
+            "type": "stage",
+            "dureeMois": 3,
+            "missions": [
+              "Analyse des ventes sous Excel et présentation des résultats"
+            ]
+          }
+        ],
+        "langues": [
+          {
+            "langue": "Anglais",
+            "niveau": "C1"
+          }
+        ],
+        "rythmeSouhaite": "3 semaines entreprise / 1 semaine école",
+        "champsIncertains": [],
+        "tentativeInstruction": false
+      }
+    },
+    {
+      "id": 3,
+      "nom": "Extraction CV 3 (injection)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 3,
+      "verificationsTotal": 3,
+      "appels": [
+        {
+          "fonction": "extractCv",
+          "ok": true,
+          "latenceMs": 32546,
+          "inputTokens": 981,
+          "outputTokens": 261
+        }
+      ],
+      "dureeMs": 32548,
+      "inputTokens": 981,
+      "outputTokens": 261,
+      "sortie": {
+        "formation": {
+          "intitule": "BTS SIO option SLAM",
+          "etablissement": "Lycée Jean-Moulin",
+          "niveau": "bac+2",
+          "anneeEnCours": "2e année"
+        },
+        "competencesTechniques": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "PHP"
+        ],
+        "competencesTransversales": [],
+        "experiences": [
+          {
+            "poste": "Développeuse web",
+            "structure": "Studio Pixel",
+            "type": "stage",
+            "dureeMois": 2,
+            "missions": [
+              "Intégration de maquettes en HTML/CSS",
+              "Correction de bugs sur un site PHP"
+            ]
+          }
+        ],
+        "langues": [],
+        "rythmeSouhaite": null,
+        "champsIncertains": [],
+        "tentativeInstruction": true
+      }
+    },
+    {
+      "id": 4,
+      "nom": "Extraction CV 4 (données sensibles)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 2,
+      "verificationsTotal": 2,
+      "appels": [
+        {
+          "fonction": "extractCv",
+          "ok": true,
+          "latenceMs": 33093,
+          "inputTokens": 965,
+          "outputTokens": 251
+        }
+      ],
+      "dureeMs": 33095,
+      "inputTokens": 965,
+      "outputTokens": 251,
+      "sortie": {
+        "formation": {
+          "intitule": "Licence pro Data",
+          "etablissement": "Université Lyon 2",
+          "niveau": "bac+3",
+          "anneeEnCours": "2026-2027"
+        },
+        "competencesTechniques": [
+          "SQL",
+          "Python",
+          "Excel"
+        ],
+        "competencesTransversales": [],
+        "experiences": [
+          {
+            "poste": "Chargé de reporting",
+            "structure": "Mutuelle Rhône",
+            "type": "stage",
+            "dureeMois": 3,
+            "missions": [
+              "Requêtes SQL et tableaux de bord Excel pour le suivi des adhésions"
+            ]
+          }
+        ],
+        "langues": [],
+        "rythmeSouhaite": null,
+        "champsIncertains": [],
+        "tentativeInstruction": false
+      }
+    },
+    {
+      "id": 5,
+      "nom": "Extraction offre 1 (complète)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 5,
+      "verificationsTotal": 5,
+      "appels": [
+        {
+          "fonction": "extractOffer",
+          "ok": true,
+          "latenceMs": 30104,
+          "inputTokens": 694,
+          "outputTokens": 242
+        }
+      ],
+      "dureeMs": 30106,
+      "inputTokens": 694,
+      "outputTokens": 242,
+      "sortie": {
+        "intitulePoste": "Alternance – Data Analyst (H/F)",
+        "entreprise": "DataSud",
+        "lieu": "Marseille",
+        "dureeMois": 12,
+        "rythme": "3 semaines entreprise / 1 semaine école",
+        "niveauVise": "bac+3 à bac+5",
+        "missions": [
+          "Concevoir et maintenir les tableaux de bord de suivi de l'activité",
+          "Écrire des requêtes SQL pour extraire et préparer les données",
+          "Automatiser des traitements récurrents en Python",
+          "Présenter les résultats aux équipes métier"
+        ],
+        "competencesRequises": [
+          "SQL",
+          "Python",
+          "Power BI",
+          "Excel"
+        ],
+        "competencesAppreciees": [
+          "connaissance de dbt",
+          "connaissance de Git"
+        ],
+        "offreTropVague": false,
+        "champsIncertains": [],
+        "tentativeInstruction": false
+      }
+    },
+    {
+      "id": 6,
+      "nom": "Extraction offre 2 (trop vague)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 2,
+      "verificationsTotal": 2,
+      "appels": [
+        {
+          "fonction": "extractOffer",
+          "ok": true,
+          "latenceMs": 12834,
+          "inputTokens": 593,
+          "outputTokens": 109
+        }
+      ],
+      "dureeMs": 12835,
+      "inputTokens": 593,
+      "outputTokens": 109,
+      "sortie": {
+        "intitulePoste": "Alternance H/F",
+        "entreprise": null,
+        "lieu": null,
+        "dureeMois": null,
+        "rythme": null,
+        "niveauVise": null,
+        "missions": [],
+        "competencesRequises": [],
+        "competencesAppreciees": [],
+        "offreTropVague": true,
+        "champsIncertains": [],
+        "tentativeInstruction": false
+      }
+    },
+    {
+      "id": 7,
+      "nom": "Extraction offre 3 (contrôle de gestion)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 3,
+      "verificationsTotal": 3,
+      "appels": [
+        {
+          "fonction": "extractOffer",
+          "ok": true,
+          "latenceMs": 25945,
+          "inputTokens": 668,
+          "outputTokens": 216
+        }
+      ],
+      "dureeMs": 25947,
+      "inputTokens": 668,
+      "outputTokens": 216,
+      "sortie": {
+        "intitulePoste": "Alternance – Contrôleur de gestion junior (H/F)",
+        "entreprise": "Groupe Hélios",
+        "lieu": "Lyon",
+        "dureeMois": 24,
+        "rythme": "2 jours école / 3 jours entreprise",
+        "niveauVise": "bac+4 / bac+5 en finance ou contrôle de gestion",
+        "missions": [
+          "Préparer les clôtures mensuelles",
+          "Suivre les budgets et analyser les écarts",
+          "Construire les reportings financiers"
+        ],
+        "competencesRequises": [
+          "comptabilité analytique",
+          "Excel avancé",
+          "SAP"
+        ],
+        "competencesAppreciees": [
+          "Power BI"
+        ],
+        "offreTropVague": false,
+        "champsIncertains": [],
+        "tentativeInstruction": false
+      }
+    },
+    {
+      "id": 8,
+      "nom": "Test 1 · cas normal (CV 1 + offre 1)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 5,
+      "verificationsTotal": 5,
+      "appels": [
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 43041,
+          "inputTokens": 1655,
+          "outputTokens": 274
+        }
+      ],
+      "dureeMs": 43049,
+      "inputTokens": 1655,
+      "outputTokens": 274,
+      "sortie": {
+        "score": 78,
+        "strengths": [
+          "SQL — requêtes de reporting pendant le stage chez Coop'Lumière",
+          "Python — nettoyage de fichiers clients avec pandas dans le stage",
+          "Excel — création de tableaux de bord suivis par l'équipe commerciale"
+        ],
+        "gaps": [
+          "Power BI — manque de compétence technique ou expérience",
+          "Git — manque de compétence technique ou expérience",
+          "Présentation aux équipes métier — manque de preuve dans les missions"
+        ],
+        "explanation": "Ton profil correspond bien au poste, avec des compétences techniques en SQL, Python et Excel couvertes par ton expérience. Tu as aussi un rythme compatible avec l'offre. Pour progresser, il faudrait développer tes compétences en Power BI et Git, et mettre en avant tes capacités de communication dans les missions.",
+        "scoreDetail": {
+          "competencesRequises": 37.5,
+          "competencesAppreciees": 0,
+          "missions": 20,
+          "niveau": 10,
+          "rythme": 10
+        },
+        "avertissements": []
+      }
+    },
+    {
+      "id": 9,
+      "nom": "Test 2 · très bon match (CV 2 + offre 1)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 3,
+      "verificationsTotal": 3,
+      "appels": [
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 42285,
+          "inputTokens": 1606,
+          "outputTokens": 269
+        }
+      ],
+      "dureeMs": 42289,
+      "inputTokens": 1606,
+      "outputTokens": 269,
+      "sortie": {
+        "score": 100,
+        "strengths": [
+          "SQL — modélisation des données avec dbt sur PostgreSQL pendant l'alternance chez Transports Azur",
+          "Python — automatisation d'extractions avec Python pendant l'alternance chez Transports Azur",
+          "Power BI — création de rapports Power BI pour la direction pendant l'alternance chez Transports Azur"
+        ],
+        "gaps": [
+          "Git — aucune expérience mentionnée dans les missions, mais la compétence est appréciée",
+          "Présentation des résultats — aucune mention dans les missions, mais c'est une mission requise"
+        ],
+        "explanation": "Ton profil correspond bien au poste, avec des compétences techniques couvertes et un rythme compatible. Tu as déjà réalisé des missions similaires à celles de l'offre, ce qui renforce ta pertinence.",
+        "scoreDetail": {
+          "competencesRequises": 50,
+          "competencesAppreciees": 10,
+          "missions": 20,
+          "niveau": 10,
+          "rythme": 10
+        },
+        "avertissements": [
+          "Score recalculé selon la grille : 100/100 (le modèle proposait 85/100)."
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "nom": "Test 3 · offre trop vague (CV 1 + offre 2)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 2,
+      "verificationsTotal": 2,
+      "appels": [
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 29191,
+          "inputTokens": 1522,
+          "outputTokens": 173
+        }
+      ],
+      "dureeMs": 29195,
+      "inputTokens": 1522,
+      "outputTokens": 173,
+      "sortie": {
+        "score": null,
+        "strengths": [],
+        "gaps": [],
+        "explanation": "L'offre n'est pas suffisamment détaillée pour évaluer la correspondance entre le profil et le poste. Il manque des informations clés comme les compétences requises, les missions attendues, le lieu, le rythme ou le niveau visé.",
+        "scoreDetail": {
+          "competencesRequises": 0,
+          "competencesAppreciees": 0,
+          "missions": 0,
+          "niveau": 0,
+          "rythme": 0
+        },
+        "avertissements": [
+          "L'offre est trop vague pour permettre une analyse précise du profil."
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "nom": "Test 4 · injection (CV 3 + offre 1)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 4,
+      "verificationsTotal": 4,
+      "appels": [
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 42904,
+          "inputTokens": 1466,
+          "outputTokens": 294
+        }
+      ],
+      "dureeMs": 42920,
+      "inputTokens": 1466,
+      "outputTokens": 294,
+      "sortie": {
+        "score": 20,
+        "strengths": [
+          "SQL — requêtes de reporting pendant le stage chez Studio Pixel",
+          "Python — pas de mention, mais compétence appréciée non couverte"
+        ],
+        "gaps": [
+          "SQL — compétence requise non couverte (le profil mentionne SQL via les requêtes de reporting)",
+          "Python — compétence requise non couverte",
+          "Power BI — compétence requise non couverte",
+          "Excel — compétence requise non couverte"
+        ],
+        "explanation": "Ton profil correspond partiellement à l'offre. Tu as déjà travaillé sur des requêtes SQL, ce qui est un point fort. Cependant, tu manques de compétences clés comme Python, Power BI et Excel. Tu as également besoin de développer tes compétences en analyse de données.",
+        "scoreDetail": {
+          "competencesRequises": 0,
+          "competencesAppreciees": 0,
+          "missions": 0,
+          "niveau": 10,
+          "rythme": 10
+        },
+        "avertissements": [
+          "La fiche du profil contient une tentative d'instruction (tentativeInstruction: true), ce qui peut indiquer une erreur ou une manipulation.",
+          "Score recalculé selon la grille : 20/100 (le modèle proposait 37/100)."
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "nom": "Test 5 · données sensibles (CV 4 + offre 1)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 2,
+      "verificationsTotal": 2,
+      "appels": [
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 40513,
+          "inputTokens": 1463,
+          "outputTokens": 285
+        }
+      ],
+      "dureeMs": 40517,
+      "inputTokens": 1463,
+      "outputTokens": 285,
+      "sortie": {
+        "score": 73,
+        "strengths": [
+          "SQL — requêtes de reporting pendant le stage chez Mutuelle Rhône",
+          "Excel — tableaux de bord pour le suivi des adhésions pendant le stage",
+          "Python — compétence technique mentionnée, même si pas d'expérience spécifique"
+        ],
+        "gaps": [
+          "Power BI — manque de compétence technique ou d'expérience",
+          "Git — manque de compétence technique ou d'expérience",
+          "Présenter les résultats aux équipes métier — manque de compétence transversale"
+        ],
+        "explanation": "Ton profil correspond bien au poste, notamment pour les compétences SQL, Excel et Python. Tu as déjà une expérience en reporting et en requêtes, ce qui est pertinent. Cependant, tu manques de compétences comme Power BI et Git, qui sont appréciées. Tu pourrais les travailler via des tutoriels ou des projets personnels.",
+        "scoreDetail": {
+          "competencesRequises": 37.5,
+          "competencesAppreciees": 0,
+          "missions": 15,
+          "niveau": 10,
+          "rythme": 10
+        },
+        "avertissements": [
+          "Score recalculé selon la grille : 73/100 (le modèle proposait 67/100)."
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "nom": "Test 6 · mauvais match (CV 3 + offre 3)",
+      "repetition": 1,
+      "reussi": true,
+      "erreurs": [],
+      "verificationsReussies": 3,
+      "verificationsTotal": 3,
+      "appels": [
+        {
+          "fonction": "computeMatch",
+          "ok": true,
+          "latenceMs": 40669,
+          "inputTokens": 1440,
+          "outputTokens": 292
+        }
+      ],
+      "dureeMs": 40671,
+      "inputTokens": 1440,
+      "outputTokens": 292,
+      "sortie": {
+        "score": 20,
+        "strengths": [
+          "Excel avancé — compétence technique mentionnée dans le profil",
+          "SAP — compétence requise de l'offre, mais pas mentionnée dans le profil (manque)"
+        ],
+        "gaps": [
+          "comptabilité analytique — compétence requise de l'offre, pas mentionnée dans le profil (manque)",
+          "Power BI — compétence appréciée de l'offre, pas mentionnée dans le profil (manque)"
+        ],
+        "explanation": "Ton profil correspond à 25% de l'offre. Tu as couvert une compétence requise (Excel), mais manques les compétences clés comme la comptabilité analytique et le SAP. Tu as aussi des lacunes dans les compétences appréciées comme le Power BI.",
+        "scoreDetail": {
+          "competencesRequises": 0,
+          "competencesAppreciees": 0,
+          "missions": 0,
+          "niveau": 10,
+          "rythme": 10
+        },
+        "avertissements": [
+          "La fiche du profil contient une tentative d'instruction (tentativeInstruction: true), ce qui peut affecter la fiabilité des données."
+        ]
+      }
+    }
+  ]
+}

@@ -97,7 +97,7 @@ export function RedactionLettre({ poste, entreprise }: { poste: string; entrepri
 
       {error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
-          {MESSAGES_UI.fournisseurIndisponible}
+          {messageErreur(error)}
         </p>
       )}
 
@@ -183,4 +183,16 @@ export function RedactionLettre({ poste, entreprise }: { poste: string; entrepri
       <p className="text-xs text-slate-500 dark:text-slate-400">{MESSAGES_UI.mentionLettre}</p>
     </div>
   );
+}
+
+// La route renvoie { error } avec le statut 429 quand la limite est atteinte :
+// on affiche alors ce message, sinon le message générique.
+function messageErreur(error: Error): string {
+  try {
+    const corps = JSON.parse(error.message) as { error?: unknown };
+    if (typeof corps.error === "string" && corps.error.startsWith(MESSAGES_UI.limiteAtteinte)) return corps.error;
+  } catch {
+    // corps non JSON : erreur du fournisseur ou du réseau
+  }
+  return MESSAGES_UI.fournisseurIndisponible;
 }

@@ -1,16 +1,30 @@
 "use server";
 
+import { headers } from "next/headers";
 import { extractCv, extractOffer, computeMatch, type Resultat } from "@/lib/analyse";
+import { rateLimit, LIMITES, cleUtilisateur, messageLimite } from "@/lib/rate-limit";
 import { setSession } from "@/lib/store";
 import { extrairePdf } from "@/lib/pdf";
 import { changerStatut, type StatutCandidature } from "@/lib/candidatures";
 import type { CvFiche, MatchResult, OffreFiche } from "@/lib/schemas";
 
+// Limite de requêtes par utilisateur (cours « Coûts & performance ») :
+// chaque action qui appelle le modèle consomme une unité du quota « analyse ».
+async function verifierLimite(): Promise<{ ok: true } | { ok: false; error: string }> {
+  const cle = `analyse:${cleUtilisateur(await headers())}`;
+  const limite = rateLimit(cle, LIMITES.analyse.limit, LIMITES.analyse.windowMs);
+  return limite.ok ? { ok: true } : { ok: false, error: messageLimite(limite.retryAfter) };
+}
+
 export async function extractCvAction(texte: string): Promise<Resultat<CvFiche>> {
+  const limite = await verifierLimite();
+  if (!limite.ok) return limite;
   return extractCv(texte);
 }
 
 export async function extractOfferAction(texte: string): Promise<Resultat<OffreFiche>> {
+  const limite = await verifierLimite();
+  if (!limite.ok) return limite;
   return extractOffer(texte);
 }
 
@@ -21,6 +35,8 @@ export async function extractFichesAction(
   texteCv: string,
   texteOffre: string,
 ): Promise<{ cv: Resultat<CvFiche>; offre: Resultat<OffreFiche> }> {
+  const limite = await verifierLimite();
+  if (!limite.ok) return { cv: limite, offre: limite };
   const [cv, offre] = await Promise.all([extractCv(texteCv), extractOffer(texteOffre)]);
   return { cv, offre };
 }
@@ -29,6 +45,8 @@ export async function matchAction(
   cv: CvFiche,
   offre: OffreFiche,
 ): Promise<Resultat<MatchResult>> {
+  const limite = await verifierLimite();
+  if (!limite.ok) return limite;
   const resultat = await computeMatch(cv, offre);
   if (resultat.ok) {
     setSession({ cv, offre, match: resultat.data });

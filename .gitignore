@@ -43,3 +43,6 @@ next-env.d.ts
 
 # données locales de la démo (candidatures enregistrées)
 /data/candidatures.json
+
+# traces des appels au modèle (lib/trace.ts)
+/data/traces.jsonl

@@ -31,8 +31,19 @@ export function normaliser(texte: string): string {
     .trim();
 }
 
+/**
+ * Formulations qui entourent le nom d'une compétence dans une offre ou un CV.
+ * Constaté avec npm run eval (11/12/2026) : l'offre « Idéalement : connaissance de dbt
+ * et de Git » est extraite en ["connaissance de dbt", "connaissance de Git"], et le CV 2
+ * en "SQL (PostgreSQL)" : sans ce nettoyage, dbt et Git n'étaient pas reconnus.
+ */
+const FORMULATIONS = /^(une |la )?(bonne |solide )?(connaissances?|maitrise|notions|pratique|experience)( de la| de l'| des| du| de| d'| en)?\s*/;
+
 function canonique(competence: string): string {
-  const n = normaliser(competence);
+  const n = normaliser(competence)
+    .replace(/\s*\([^)]*\)/g, "") // « SQL (PostgreSQL) » → « sql »
+    .replace(FORMULATIONS, "")
+    .trim();
   return SYNONYMES[n] ?? n;
 }
 
