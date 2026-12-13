@@ -21,8 +21,8 @@ AlterMatch aide un étudiant à comparer son CV à une offre d'alternance. L'IA 
 ## Membres de l'équipe
 
 - God-Louange THOMBET-KENDE
-- [Nom Prénom]
-- [Nom Prénom]
+- Junior ATOHOUN
+- Mouhamadou Lamine Wade
 
 ## Installation
 
@@ -30,7 +30,7 @@ AlterMatch aide un étudiant à comparer son CV à une offre d'alternance. L'IA 
 
 | Outil | Version | Remarque |
 | --- | --- | --- |
-| Node.js | **20.9.0 ou plus** | Minimum exigé par Next.js 16.5.1 (`engines` de `next`). Testé avec Node 26.14.0. |
+| Node.js | **22 ou plus** | Minimum exigé par le Vercel AI SDK utilisé par AlterMatch. Testé avec Node 26.14.0. |
 | npm | fourni avec Node | Testé avec npm 11.21.3. |
 | Git | — | Pour cloner le dépôt. |
 | Ollama | — | Fait tourner le modèle en local. Testé avec Ollama 0.40.21. |
@@ -316,6 +316,8 @@ L'appel à `createApplication` demandé par l'injection ne peut pas aboutir : l'
 
 **Limite** : aucune protection n'est parfaite (le cours le rappelle). Un texte d'injection plus subtil pourrait ne pas être détecté ; c'est pour cela que les outils n'ont aucun pouvoir dangereux.
 
+Les adresses e-mail et les numéros français courants sont masqués côté serveur avant l’extraction du CV ou de l’offre et avant l’envoi des fiches au modèle de matching. Le texte d’origine reste visible dans les champs de saisie. Les coordonnées au format inhabituel et les autres données personnelles doivent être retirées avant utilisation.
+
 ### Coûts & performance
 
 Garde-fous du récapitulatif du cours « Coûts & performance » :
@@ -329,7 +331,9 @@ Garde-fous du récapitulatif du cours « Coûts & performance » :
 | **Suivi de la durée et des tokens** | `lib/trace.ts` : chaque appel écrit une ligne dans la console et dans `data/traces.jsonl` (fonction, modèle, version du prompt, succès, durée, tokens d'entrée et de sortie, outils appelés pour la lettre) |
 | Cache | Pas de cache dans l'application. L'évaluation réutilise les fiches déjà extraites pendant un même passage. |
 | Repli | 2 nouvelles tentatives (`maxRetries`), puis un message clair sans perdre la saisie. Pas de second fournisseur : le projet n'utilise que le modèle local. |
-| Coût | **0 € d'API** (modèle local). Coût électricité et matériel non estimé. |
+| Coût | **0 € d’API** avec Ollama en local. Électricité estimée à **0,96 € par mois pour 25 étudiants** selon les hypothèses ci-dessous. |
+
+Estimation électrique pour 25 étudiants effectuant chacun 60 analyses et 20 lettres par mois. La durée d’une analyse complète est estimée à 138 s (414,4 s pour trois parcours, rapport du 11 décembre à 22 h 14). Pour une lettre, on retient 45 s. Avec une puissance moyenne supposée de 60 W et un prix de 0,25 €/kWh, le calcul est 25 × (60 × 138 + 20 × 45) ÷ 3 600 × 0,060 × 0,25 ≈ **0,96 €/mois**, soit environ **0,04 € par étudiant**. Cette estimation couvre le temps de calcul. Le prix de l’électricité, la puissance réelle et la durée des appels peuvent varier.
 
 Mesures réelles (évaluation du 11/12/2026, `qwen3:8b` sur le Mac de développement, réflexion désactivée) :
 

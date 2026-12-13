@@ -31,7 +31,7 @@ const LIMITES = [
   {
     limite: "Données personnelles sensibles",
     exemple: "Un CV mentionne l’âge, la nationalité ou l’adresse précise.",
-    gestion: "Le prompt demande d’ignorer ces données. La consigne reste déclarative et son respect n’est pas vérifié automatiquement.",
+    gestion: "Le serveur masque les e-mails et les numéros français courants avant l’extraction et le matching. Pour les autres données, le prompt demande au modèle de les ignorer.",
   },
   {
     limite: "Temps de réponse du modèle local",

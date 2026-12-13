@@ -12,6 +12,7 @@ import {
   buildMatchingPrompt,
 } from "@/lib/prompts";
 import { recalculerScore } from "@/lib/score";
+import { redactContacts } from "@/lib/redact";
 import {
   cvSchema,
   offerSchema,
@@ -100,7 +101,7 @@ export async function extractCv(texte: string): Promise<Resultat<CvFiche>> {
     return { ok: false, error: "Texte trop court." };
   }
   try {
-    const prompt = buildCvExtractionPrompt(texte);
+    const prompt = buildCvExtractionPrompt(redactContacts(texte));
     const { output } = await avecTrace("extractCv", PROMPTS_VERSIONS.cvExtraction, prompt.length, () =>
       generateText({
         ...REGLAGES,
@@ -121,7 +122,7 @@ export async function extractOffer(texte: string): Promise<Resultat<OffreFiche>>
     return { ok: false, error: "Texte trop court." };
   }
   try {
-    const prompt = buildOfferExtractionPrompt(texte);
+    const prompt = buildOfferExtractionPrompt(redactContacts(texte));
     const { output } = await avecTrace("extractOffer", PROMPTS_VERSIONS.offerExtraction, prompt.length, () =>
       generateText({
         ...REGLAGES,
@@ -151,7 +152,7 @@ export async function computeMatch(
     return { ok: false, error: "Une des fiches est incomplète ou invalide." };
   }
   try {
-    const prompt = buildMatchingPrompt(cvValide.data, offreValide.data);
+    const prompt = redactContacts(buildMatchingPrompt(cvValide.data, offreValide.data));
     const { output } = await avecTrace("computeMatch", PROMPTS_VERSIONS.matching, prompt.length, () =>
       generateText({
         ...REGLAGES,
