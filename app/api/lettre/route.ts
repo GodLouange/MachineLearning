@@ -1,6 +1,7 @@
 import {
   streamText,
   convertToModelMessages,
+  consumeStream,
   createUIMessageStreamResponse,
   toUIMessageStream,
   isStepCount,
@@ -37,6 +38,14 @@ export async function POST(req: Request) {
   const demandeSuivi =
     dernier?.role === "user" && (dernier.metadata as { action?: string } | undefined)?.action === "suivi";
 
+  // Next.js signale la déconnexion avec ResponseAborted. Le modèle reçoit un AbortError standard.
+  const interruption = new AbortController();
+  if (req.signal.aborted) {
+    interruption.abort();
+  } else {
+    req.signal.addEventListener("abort", () => interruption.abort(), { once: true });
+  }
+
   const debut = Date.now();
   const result = streamText({
     model,
@@ -53,7 +62,7 @@ export async function POST(req: Request) {
         ? { toolChoice: { type: "tool", toolName: "createApplication" }, activeTools: ["createApplication"] }
         : undefined,
     maxOutputTokens: 4000,
-    abortSignal: req.signal,
+    abortSignal: interruption.signal,
     // Cours « Coûts & performance », § 6 : abandon si le modèle local ne répond plus.
     timeout: { totalMs: Number(process.env.AI_TIMEOUT_MS) || 600_000 },
     // Cours « Observabilité » : durée, tokens et outils appelés pour chaque lettre.
@@ -73,5 +82,6 @@ export async function POST(req: Request) {
 
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({ stream: result.stream }),
+    consumeSseStream: consumeStream,
   });
 }
