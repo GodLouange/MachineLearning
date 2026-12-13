@@ -53,6 +53,7 @@ export async function POST(req: Request) {
         ? { toolChoice: { type: "tool", toolName: "createApplication" }, activeTools: ["createApplication"] }
         : undefined,
     maxOutputTokens: 4000,
+    abortSignal: req.signal,
     // Cours « Coûts & performance », § 6 : abandon si le modèle local ne répond plus.
     timeout: { totalMs: Number(process.env.AI_TIMEOUT_MS) || 600_000 },
     // Cours « Observabilité » : durée, tokens et outils appelés pour chaque lettre.

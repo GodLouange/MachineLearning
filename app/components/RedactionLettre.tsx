@@ -29,8 +29,9 @@ const ETATS: Record<string, string> = {
 export function RedactionLettre({ poste, entreprise }: { poste: string; entreprise: string | null }) {
   const [ton, setTon] = useState<TonLettre>("formel");
   const [consigne, setConsigne] = useState("");
+  const [interrompue, setInterrompue] = useState(false);
   const [transport] = useState(() => new DefaultChatTransport({ api: "/api/lettre" }));
-  const { messages, sendMessage, status, error, addToolApprovalResponse, setMessages } = useChat({
+  const { messages, sendMessage, status, stop, error, addToolApprovalResponse, setMessages } = useChat({
     transport,
     // Relance automatiquement la génération une fois la validation donnée.
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
@@ -39,6 +40,7 @@ export function RedactionLettre({ poste, entreprise }: { poste: string; entrepri
   const occupe = status === "submitted" || status === "streaming";
 
   const rediger = () => {
+    setInterrompue(false);
     setMessages([]); // une nouvelle lettre repart de zéro
     // Le ton voyage dans les métadonnées du message : il est renvoyé avec
     // l'historique à chaque requête, y compris la relance après validation.
@@ -48,7 +50,7 @@ export function RedactionLettre({ poste, entreprise }: { poste: string; entrepri
   // Sans réflexion, qwen3 oublie souvent de proposer createApplication après la lettre.
   // L'étudiant peut alors le demander : le serveur oblige le modèle à appeler l'outil,
   // et la carte Valider / Refuser s'affiche comme d'habitude (rien n'est enregistré sans accord).
-  const lettreFinie = !occupe && messages.some((m) => m.role === "assistant");
+  const lettreFinie = !occupe && !interrompue && messages.some((m) => m.role === "assistant");
   const suiviPropose = messages.some((m) => m.parts.some((p) => p.type === "tool-createApplication"));
   const demanderSuivi = () =>
     sendMessage({
@@ -86,6 +88,19 @@ export function RedactionLettre({ poste, entreprise }: { poste: string; entrepri
           <button onClick={rediger} disabled={occupe} className={BOUTON}>
             {occupe ? "Rédaction en cours…" : "Rédiger ma lettre"}
           </button>
+          {occupe && (
+            <button
+              type="button"
+              onClick={() => {
+                setInterrompue(true);
+                void stop();
+              }}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium dark:border-slate-700"
+            >
+              Stop
+            </button>
+          )}
+          {!occupe && interrompue && <p role="status" className="text-sm">Génération arrêtée.</p>}
           {occupe && (
             <p role="status" className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#4f46e5] border-t-transparent" />

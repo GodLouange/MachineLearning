@@ -15,6 +15,9 @@ const TAILLE_MIN = 50; // identique à lib/analyse.ts
 const BOUTON =
   "rounded-lg bg-[#4f46e5] px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50";
 
+const EXEMPLE_CV = "Léa Martin\nÉtudiante en Licence professionnelle Métiers de la data\nIUT de Lyon, année 2026-2027\nRecherche une alternance de 12 mois, rythme 3 semaines en entreprise / 1 semaine à l'école.\n\nCOMPÉTENCES\nSQL, Excel (tableaux croisés dynamiques), Python (pandas), Google Sheets\nTravail en équipe, rigueur, communication\n\nEXPÉRIENCES\nStage – Assistante data, Coop'Lumière (Villeurbanne), avril 2026 à juin 2026\n- Écriture de requêtes SQL pour le reporting mensuel des ventes\n- Création de tableaux de bord Excel suivis par l'équipe commerciale\n- Nettoyage de fichiers clients avec Python (pandas)\n\nProjet universitaire – Analyse de la fréquentation des bibliothèques, 2025\n- Analyse de données ouvertes avec Python et visualisation des résultats\n\nLANGUES\nAnglais B2, Espagnol A2";
+const EXEMPLE_OFFRE = "Alternance – Data Analyst (H/F)\nDataSud – Marseille\nDurée : 12 mois, rythme 3 semaines en entreprise / 1 semaine à l'école\nNiveau : bac+3 à bac+5\n\nMissions :\n- Concevoir et maintenir les tableaux de bord de suivi de l'activité\n- Écrire des requêtes SQL pour extraire et préparer les données\n- Automatiser des traitements récurrents en Python\n- Présenter les résultats aux équipes métier\n\nCompétences requises : SQL, Python, Power BI, Excel\nIdéalement : connaissance de dbt et de Git";
+
 export default function AnalysePage() {
   const [texteCv, setTexteCv] = useState("");
   const [texteOffre, setTexteOffre] = useState("");
@@ -25,6 +28,15 @@ export default function AnalysePage() {
   const [pending, startTransition] = useTransition();
 
   // Étape 1 : l'IA pré-remplit les deux fiches (en parallèle côté serveur).
+  const chargerExemple = () => {
+    setTexteCv(EXEMPLE_CV);
+    setTexteOffre(EXEMPLE_OFFRE);
+    setCv(null);
+    setOffre(null);
+    setMatch(null);
+    setErreurs([]);
+  };
+
   const extraire = () => {
     setMatch(null);
     // Vérification immédiate, pour ne pas attendre le serveur pour rien.
@@ -111,6 +123,14 @@ export default function AnalysePage() {
       <div className="flex flex-wrap items-center gap-3">
         <button onClick={extraire} disabled={pending} className={BOUTON}>
           {pending ? "Analyse en cours…" : "Extraire les fiches"}
+        </button>
+        <button
+          type="button"
+          onClick={chargerExemple}
+          disabled={pending}
+          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:border-slate-700"
+        >
+          Charger un exemple fictif
         </button>
         {pending && <EnCours />}
       </div>
